@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Flocky — offline demo</title>
+  <style>
+    body { margin: 0; background: #070a1a; color: #8b8b9b;
+           font-family: -apple-system, "Segoe UI", Roboto, sans-serif; }
+  </style>
+</head>
+<body>
+  <!--
+    Development harness — not part of the shipped product.
+
+    Open this file to exercise the whole interface against generated accounts.
+    Nothing here touches Instagram: there is no session, so "Start scan" will
+    tell you to open instagram.com. The demo run is not reachable from the
+    interface; it is started from the console below, on purpose.
+  -->
+  <script src="./flocky.js"></script>
+  <script>
+    // Auto-start the generated-data run so this harness is useful on its own.
+    // In the shipped script there is no path to this from the interface.
+    addEventListener('load', function () {
+      var start = function () {
+        if (window.__flocky && window.__flocky.demo) window.__flocky.demo();
+        else setTimeout(start, 60);
+      };
+      if (location.search.indexOf('auto') !== -1) start();
+    });
+  </script>
+</body>
+</html>

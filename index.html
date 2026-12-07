@@ -1,0 +1,682 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flocky — see who left the flock</title>
+<meta name="description" content="Compare your Instagram following and followers lists locally. No server, no login, nothing uploaded.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'><rect width='48' height='48' rx='14' fill='%237c5cff'/><circle cx='18' cy='22' r='4' fill='%23fff'/><circle cx='30' cy='22' r='4' fill='%23fff'/></svg>">
+
+<!--
+  Zero external requests: no CDN, no webfont, no analytics. The tool promises it
+  never talks to anything but instagram.com, and this page holds itself to the
+  same rule. The copy button reads ./flocky.js at runtime, so the code handed to
+  visitors is always exactly the file in this repository.
+-->
+
+<style>
+  :root {
+    --ink:      #070a1a;
+    --ink-2:    #0d1228;
+    --line:     rgba(190, 200, 255, .13);
+    --text:     #eef0fa;
+    --muted:    #9aa0c0;
+    --violet:   #7c5cff;
+    --indigo:   #3f47c9;
+    --mint:     #6ee7c8;
+    --amber:    #ffc46b;
+    --radius:   14px;
+  }
+
+  * { box-sizing: border-box; }
+
+  html { -webkit-text-size-adjust: 100%; }
+
+  body {
+    margin: 0;
+    padding: 0 20px 80px;
+    background:
+      radial-gradient(900px 600px at 12% -10%, rgba(124, 92, 255, .22), transparent 60%),
+      radial-gradient(820px 540px at 92% 0%, rgba(63, 71, 201, .26), transparent 62%),
+      var(--ink);
+    color: var(--text);
+    font: 400 16px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+          "Helvetica Neue", Arial, "Noto Sans", "Noto Sans Devanagari",
+          "Noto Sans KR", "Noto Sans SC", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .wrap { max-width: 700px; margin: 0 auto; }
+
+  /* ---------- language bar ---------- */
+
+  .langbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    justify-content: center;
+    padding: 22px 0 0;
+  }
+  .langbar button {
+    font: inherit;
+    font-size: 13px;
+    padding: 5px 11px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: rgba(255, 255, 255, .04);
+    color: var(--muted);
+    cursor: pointer;
+    transition: background .15s, color .15s, border-color .15s;
+  }
+  .langbar button:hover { background: rgba(255, 255, 255, .09); color: var(--text); }
+  .langbar button[aria-pressed="true"] {
+    background: rgba(124, 92, 255, .2);
+    border-color: var(--violet);
+    color: #fff;
+  }
+
+  /* ---------- hero ---------- */
+
+  header { text-align: center; padding: 46px 0 8px; }
+
+  .mark { width: 76px; height: 76px; margin: 0 auto 18px; display: block;
+          filter: drop-shadow(0 10px 26px rgba(124, 92, 255, .4)); }
+
+  .wordmark {
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: .34em;
+    text-transform: uppercase;
+    color: var(--mint);
+    margin: 0 0 14px;
+  }
+
+  h1 {
+    margin: 0 0 14px;
+    font-size: clamp(30px, 6.4vw, 46px);
+    line-height: 1.08;
+    font-weight: 750;
+    letter-spacing: -.02em;
+    text-wrap: balance;
+    background: linear-gradient(120deg, #fff, #b3c1ff);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .lede { margin: 0 auto; max-width: 30em; color: var(--muted); font-size: 16.5px; }
+
+  /* ---------- copy action ---------- */
+
+  .action { text-align: center; padding: 32px 0 10px; }
+
+  .copy {
+    font: inherit;
+    font-size: 18px;
+    font-weight: 650;
+    display: inline-flex;
+    align-items: center;
+    gap: 11px;
+    padding: 16px 30px;
+    border: 0;
+    border-radius: var(--radius);
+    color: #fff;
+    background: linear-gradient(135deg, var(--indigo), #8b5cf6);
+    box-shadow: 0 14px 40px rgba(80, 70, 220, .38);
+    cursor: pointer;
+    transition: transform .12s, box-shadow .18s, filter .18s;
+  }
+  .copy:hover { filter: brightness(1.08); box-shadow: 0 18px 48px rgba(80, 70, 220, .5); }
+  .copy:active { transform: translateY(1px); }
+  .copy:focus-visible { outline: 3px solid var(--mint); outline-offset: 3px; }
+  .copy[data-state="done"] { background: linear-gradient(135deg, #1f8f6d, #35b98e); }
+  .copy[data-state="error"] { background: linear-gradient(135deg, #a3324a, #d1435f); }
+  .copy svg { width: 20px; height: 20px; flex: 0 0 auto; }
+
+  .action small { display: block; margin-top: 12px; color: var(--muted); font-size: 13.5px; }
+
+  /* ---------- sections ---------- */
+
+  section { margin-top: 44px; }
+
+  h2 {
+    margin: 0 0 16px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  ol.steps { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; counter-reset: s; }
+  ol.steps li {
+    counter-increment: s;
+    display: grid;
+    grid-template-columns: 30px 1fr;
+    gap: 14px;
+    align-items: start;
+    padding: 15px 17px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: rgba(255, 255, 255, .035);
+    font-size: 15px;
+  }
+  ol.steps li::before {
+    content: counter(s);
+    display: grid;
+    place-items: center;
+    width: 30px; height: 30px;
+    border-radius: 9px;
+    background: rgba(124, 92, 255, .18);
+    border: 1px solid rgba(124, 92, 255, .45);
+    color: #cbbcff;
+    font-size: 14px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  kbd {
+    display: inline-block;
+    padding: 1px 7px;
+    border: 1px solid var(--line);
+    border-bottom-width: 2px;
+    border-radius: 6px;
+    background: rgba(255, 255, 255, .07);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: .88em;
+  }
+
+  .panel {
+    padding: 18px 20px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: rgba(255, 255, 255, .035);
+    font-size: 15px;
+  }
+  .panel.warn {
+    border-color: rgba(255, 196, 107, .3);
+    background: rgba(255, 196, 107, .07);
+  }
+  .panel p { margin: 0 0 10px; }
+  .panel p:last-child { margin-bottom: 0; }
+
+  .checks { margin: 14px 0 0; padding: 0; list-style: none; display: grid; gap: 7px; }
+  .checks li {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 10px;
+    align-items: baseline;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 13.5px;
+    color: var(--muted);
+  }
+  .checks b { color: var(--mint); font-weight: 700; }
+
+  a { color: #a9b6ff; }
+  a:hover { color: #fff; }
+
+  .btnrow { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+  .btn {
+    font: inherit;
+    font-size: 14.5px;
+    font-weight: 600;
+    padding: 10px 18px;
+    border-radius: 11px;
+    border: 1px solid var(--line);
+    background: rgba(255, 255, 255, .05);
+    color: var(--text);
+    text-decoration: none;
+    display: inline-block;
+    transition: background .15s, border-color .15s;
+  }
+  .btn:hover { background: rgba(255, 255, 255, .1); border-color: rgba(190, 200, 255, .28); color: #fff; }
+
+  .flags { display: flex; flex-wrap: wrap; gap: 8px; }
+  .flags span {
+    padding: 6px 12px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, .035);
+    font-size: 14px;
+  }
+
+  footer {
+    margin-top: 52px;
+    padding-top: 22px;
+    border-top: 1px solid var(--line);
+    color: var(--muted);
+    font-size: 13px;
+    text-align: center;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; }
+  }
+</style>
+</head>
+
+<body>
+<div class="wrap">
+
+  <nav class="langbar" id="langbar" aria-label="Language"></nav>
+
+  <header>
+    <svg class="mark" viewBox="0 0 48 48" role="img" aria-label="Flocky">
+      <defs>
+        <linearGradient id="shell" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#3f47c9"/><stop offset="1" stop-color="#8b5cf6"/>
+        </linearGradient>
+      </defs>
+      <rect width="48" height="48" rx="14" fill="url(#shell)"/>
+      <path d="M13.5 17.5 15.2 9.5 21.6 14.2Z" fill="#0b1030"/>
+      <path d="M34.5 17.5 32.8 9.5 26.4 14.2Z" fill="#0b1030"/>
+      <path d="M24 11.5c7.5 0 12.4 5.6 12.4 12.6S31.5 38 24 38s-12.4-6.9-12.4-13.9S16.5 11.5 24 11.5Z" fill="#0b1030"/>
+      <circle cx="18.6" cy="22.4" r="4.1" fill="#fff"/>
+      <circle cx="18.6" cy="22.4" r="1.8" fill="#0b1030"/>
+      <circle cx="29.4" cy="22.4" r="4.1" fill="#fff"/>
+      <circle cx="29.4" cy="22.4" r="1.8" fill="#0b1030"/>
+      <circle cx="29.4" cy="22.4" r="6.9" fill="none" stroke="#6ee7c8" stroke-width="1.5"
+              stroke-linecap="round" stroke-dasharray="3.2 2.8"/>
+      <path d="M24 26.8 26.3 30.4h-4.6Z" fill="#ffc46b"/>
+    </svg>
+    <p class="wordmark">Flocky</p>
+    <h1 data-i="tagline"></h1>
+    <p class="lede" data-i="lede"></p>
+  </header>
+
+  <div class="action">
+    <button class="copy" id="copy" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+           stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="9" y="9" width="13" height="13" rx="2"/>
+        <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+      </svg>
+      <span id="copyLabel"></span>
+    </button>
+    <small id="copyNote"></small>
+  </div>
+
+  <section>
+    <h2 data-i="stepsTitle"></h2>
+    <ol class="steps">
+      <li data-i="step1"></li>
+      <li data-i="step2"></li>
+      <li data-i="step3"></li>
+    </ol>
+  </section>
+
+  <section>
+    <h2 data-i="mobileTitle"></h2>
+    <div class="panel">
+      <p data-i="mobileBody"></p>
+      <div class="btnrow">
+        <a class="btn" href="https://github.com/liriliri/eruda-android/releases/"
+           target="_blank" rel="noreferrer noopener" data-i="mobileLink"></a>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2 data-i="warnTitle"></h2>
+    <div class="panel warn">
+      <p data-i="warnBody"></p>
+      <ul class="checks">
+        <li><b>fetch(</b><span data-i="chk1"></span></li>
+        <li><b>document.cookie</b><span data-i="chk2"></span></li>
+        <li><b>eval</b><span data-i="chk3"></span></li>
+      </ul>
+      <div class="btnrow">
+        <a class="btn" href="./flocky.js" data-i="readCode"></a>
+        <a class="btn" href="https://github.com/ashvibe/flocky#-about-that-console-warning" data-i="readMore"></a>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2 data-i="langTitle"></h2>
+    <div class="flags">
+      <span>🇹🇷 Türkçe</span><span>🇺🇸 English</span><span>🇪🇸 Español</span>
+      <span>🇧🇷 Português</span><span>🇷🇺 Русский</span><span>🇮🇳 हिन्दी</span>
+      <span>🇮🇩 Indonesia</span><span>🇨🇳 简体中文</span><span>🇰🇷 한국어</span>
+    </div>
+  </section>
+
+  <footer>
+    <p data-i="disclaimer"></p>
+    <p>MIT · <a href="https://github.com/ashvibe/flocky">GitHub</a></p>
+  </footer>
+
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  var LANGS = [
+    ['tr', '🇹🇷 Türkçe'], ['en', '🇺🇸 English'], ['es', '🇪🇸 Español'],
+    ['pt', '🇧🇷 Português'], ['ru', '🇷🇺 Русский'], ['hi', '🇮🇳 हिन्दी'],
+    ['id', '🇮🇩 Indonesia'], ['zh', '🇨🇳 简体中文'], ['ko', '🇰🇷 한국어']
+  ];
+
+  var T = {
+    en: {
+      tagline: 'See who left the flock.',
+      lede: 'Compare your Instagram following and followers lists right in your browser. Nothing is uploaded, nothing is stored on a server.',
+      copy: 'Copy the code', copying: 'Reading…', copied: 'Copied — now paste it',
+      copyErr: 'Could not read the file',
+      note: 'Copies flocky.js straight from this page. Nothing runs until you paste it yourself.',
+      noteDone: 'Paste it into the Instagram console and press Enter.',
+      noteErr: 'Open flocky.js with the button below and copy it manually.',
+      stepsTitle: 'Three steps',
+      step1: 'Open instagram.com in Chrome and make sure you are logged in.',
+      step2: 'Press F12 and open the Console tab. The first time, Chrome asks you to type <kbd>allow pasting</kbd> and press Enter.',
+      step3: 'Paste the code, press Enter. Flocky opens full screen and asks for your language.',
+      mobileTitle: 'On Android',
+      mobileBody: 'Flocky is a console script, so any mobile browser that gives you a JavaScript console can run it. Eruda Android Browser is one way: open instagram.com in it, tap the Eruda icon to open the console, then paste. The interface is built for narrow screens and enlarges its tap targets on touch.',
+      mobileLink: 'Get Eruda Android Browser',
+      warnTitle: 'About the red warning Instagram shows you',
+      warnBody: 'That warning is correct. Code pasted into a console runs with your full session, and this is the most common way accounts get stolen. So do not trust this page — check the file. It is plain, unminified JavaScript, and these three searches tell you almost everything:',
+      chk1: '→ exactly 2 results, both instagram.com',
+      chk2: '→ exactly 1 result, only to build a request header',
+      chk3: '→ 0 results',
+      readCode: 'Read flocky.js',
+      readMore: 'Full explanation',
+      langTitle: 'Interface languages',
+      disclaimer: 'Not affiliated with Instagram or Meta. Automating actions on your account may conflict with Instagram’s Terms of Use. Use it on your own account, at your own risk.'
+    },
+    tr: {
+      tagline: 'Sürüden ayrılanları gör.',
+      lede: 'Takip ettiklerin ve takipçilerin listesini doğrudan tarayıcında karşılaştır. Hiçbir veri yüklenmez, hiçbir sunucuda saklanmaz.',
+      copy: 'Kodu kopyala', copying: 'Okunuyor…', copied: 'Kopyalandı — şimdi yapıştır',
+      copyErr: 'Dosya okunamadı',
+      note: 'flocky.js dosyasını doğrudan bu sayfadan kopyalar. Sen yapıştırmadan hiçbir şey çalışmaz.',
+      noteDone: 'Instagram konsoluna yapıştırıp Enter’a bas.',
+      noteErr: 'Aşağıdaki düğmeyle flocky.js dosyasını açıp elle kopyala.',
+      stepsTitle: 'Üç adım',
+      step1: 'Chrome’da instagram.com’u aç ve giriş yaptığından emin ol.',
+      step2: 'F12’ye bas, Console sekmesine geç. İlk seferde Chrome <kbd>allow pasting</kbd> yazıp Enter’a basmanı ister.',
+      step3: 'Kodu yapıştır, Enter’a bas. Flocky tam ekran açılır ve dilini sorar.',
+      mobileTitle: 'Android\'de',
+      mobileBody: 'Flocky bir konsol scripti; sana JavaScript konsolu veren her mobil tarayıcıda çalışır. Eruda Android Browser bunun bir yolu: içinde instagram.com’u aç, Eruda ikonuna dokunup konsolu aç ve yapıştır. Arayüz dar ekranlar için yapıldı ve dokunmatikte hedefleri büyütüyor.',
+      mobileLink: 'Eruda Android Browser’ı indir',
+      warnTitle: 'Instagram’ın gösterdiği kırmızı uyarı hakkında',
+      warnBody: 'O uyarı doğru. Konsola yapıştırılan kod oturumunun tamamıyla çalışır ve hesapların çalınma yolu bir numaralı olarak budur. Yani bu sayfaya güvenme — dosyayı kontrol et. Küçültülmemiş, okunabilir JavaScript; şu üç arama neredeyse her şeyi söyler:',
+      chk1: '→ tam 2 sonuç, ikisi de instagram.com',
+      chk2: '→ tam 1 sonuç, sadece istek başlığı kurmak için',
+      chk3: '→ 0 sonuç',
+      readCode: 'flocky.js’i oku',
+      readMore: 'Ayrıntılı açıklama',
+      langTitle: 'Arayüz dilleri',
+      disclaimer: 'Instagram veya Meta ile bağlantılı değildir. Hesabında işlem otomatikleştirmek Instagram Kullanım Koşulları ile çelişebilir. Kendi hesabında, kendi sorumluluğunda kullan.'
+    },
+    es: {
+      tagline: 'Descubre quién dejó la bandada.',
+      lede: 'Compara tus listas de seguidos y seguidores directamente en tu navegador. No se sube nada ni se guarda en ningún servidor.',
+      copy: 'Copiar el código', copying: 'Leyendo…', copied: 'Copiado — ahora pégalo',
+      copyErr: 'No se pudo leer el archivo',
+      note: 'Copia flocky.js directamente desde esta página. Nada se ejecuta hasta que tú lo pegues.',
+      noteDone: 'Pégalo en la consola de Instagram y pulsa Enter.',
+      noteErr: 'Abre flocky.js con el botón de abajo y cópialo a mano.',
+      stepsTitle: 'Tres pasos',
+      step1: 'Abre instagram.com en Chrome y asegúrate de haber iniciado sesión.',
+      step2: 'Pulsa F12 y abre la pestaña Console. La primera vez, Chrome te pide escribir <kbd>allow pasting</kbd> y pulsar Enter.',
+      step3: 'Pega el código y pulsa Enter. Flocky se abre a pantalla completa y te pregunta el idioma.',
+      mobileTitle: 'En Android',
+      mobileBody: 'Flocky es un script de consola, así que funciona en cualquier navegador móvil que te dé una consola de JavaScript. Eruda Android Browser es una opción: abre instagram.com en él, toca el icono de Eruda para abrir la consola y pega. La interfaz está pensada para pantallas estrechas y agranda los objetivos táctiles.',
+      mobileLink: 'Descargar Eruda Android Browser',
+      warnTitle: 'Sobre la advertencia roja de Instagram',
+      warnBody: 'Esa advertencia es correcta. El código pegado en una consola se ejecuta con toda tu sesión, y así es como se roban la mayoría de las cuentas. Así que no confíes en esta página: revisa el archivo. Es JavaScript legible, sin minificar, y estas tres búsquedas te dicen casi todo:',
+      chk1: '→ exactamente 2 resultados, ambos instagram.com',
+      chk2: '→ exactamente 1 resultado, solo para una cabecera',
+      chk3: '→ 0 resultados',
+      readCode: 'Leer flocky.js',
+      readMore: 'Explicación completa',
+      langTitle: 'Idiomas de la interfaz',
+      disclaimer: 'Sin relación con Instagram ni Meta. Automatizar acciones en tu cuenta puede entrar en conflicto con las Condiciones de uso de Instagram. Úsalo en tu propia cuenta y bajo tu responsabilidad.'
+    },
+    pt: {
+      tagline: 'Veja quem saiu do bando.',
+      lede: 'Compare suas listas de seguindo e seguidores direto no navegador. Nada é enviado nem guardado em servidor algum.',
+      copy: 'Copiar o código', copying: 'Lendo…', copied: 'Copiado — agora cole',
+      copyErr: 'Não foi possível ler o arquivo',
+      note: 'Copia o flocky.js direto desta página. Nada roda até você colar.',
+      noteDone: 'Cole no console do Instagram e pressione Enter.',
+      noteErr: 'Abra o flocky.js no botão abaixo e copie manualmente.',
+      stepsTitle: 'Três passos',
+      step1: 'Abra o instagram.com no Chrome e confirme que está logado.',
+      step2: 'Pressione F12 e abra a aba Console. Na primeira vez, o Chrome pede para digitar <kbd>allow pasting</kbd> e apertar Enter.',
+      step3: 'Cole o código e aperte Enter. O Flocky abre em tela cheia e pergunta seu idioma.',
+      mobileTitle: 'No Android',
+      mobileBody: 'O Flocky é um script de console, então funciona em qualquer navegador móvel que ofereça um console JavaScript. O Eruda Android Browser é uma opção: abra o instagram.com nele, toque no ícone do Eruda para abrir o console e cole. A interface foi feita para telas estreitas e aumenta os alvos de toque.',
+      mobileLink: 'Baixar o Eruda Android Browser',
+      warnTitle: 'Sobre o aviso vermelho do Instagram',
+      warnBody: 'Esse aviso está certo. Código colado no console roda com a sua sessão inteira, e é assim que a maioria das contas é roubada. Então não confie nesta página — confira o arquivo. É JavaScript legível, sem minificação, e estas três buscas dizem quase tudo:',
+      chk1: '→ exatamente 2 resultados, ambos instagram.com',
+      chk2: '→ exatamente 1 resultado, só para montar um cabeçalho',
+      chk3: '→ 0 resultados',
+      readCode: 'Ler o flocky.js',
+      readMore: 'Explicação completa',
+      langTitle: 'Idiomas da interface',
+      disclaimer: 'Sem vínculo com Instagram ou Meta. Automatizar ações na sua conta pode conflitar com os Termos de Uso do Instagram. Use na sua própria conta, por sua conta e risco.'
+    },
+    ru: {
+      tagline: 'Узнайте, кто покинул стаю.',
+      lede: 'Сравните списки подписок и подписчиков прямо в браузере. Ничего не загружается и не хранится на сервере.',
+      copy: 'Скопировать код', copying: 'Читаем…', copied: 'Скопировано — вставляйте',
+      copyErr: 'Не удалось прочитать файл',
+      note: 'Копирует flocky.js прямо с этой страницы. Ничего не выполнится, пока вы сами не вставите код.',
+      noteDone: 'Вставьте в консоль Instagram и нажмите Enter.',
+      noteErr: 'Откройте flocky.js кнопкой ниже и скопируйте вручную.',
+      stepsTitle: 'Три шага',
+      step1: 'Откройте instagram.com в Chrome и убедитесь, что вы вошли в аккаунт.',
+      step2: 'Нажмите F12 и откройте вкладку Console. В первый раз Chrome попросит ввести <kbd>allow pasting</kbd> и нажать Enter.',
+      step3: 'Вставьте код и нажмите Enter. Flocky откроется на весь экран и спросит язык.',
+      mobileTitle: 'На Android',
+      mobileBody: 'Flocky — это консольный скрипт, поэтому он работает в любом мобильном браузере с консолью JavaScript. Один из вариантов — Eruda Android Browser: откройте в нём instagram.com, нажмите значок Eruda, чтобы открыть консоль, и вставьте код. Интерфейс рассчитан на узкие экраны и увеличивает области нажатия на сенсоре.',
+      mobileLink: 'Скачать Eruda Android Browser',
+      warnTitle: 'О красном предупреждении Instagram',
+      warnBody: 'Это предупреждение верное. Код, вставленный в консоль, работает со всей вашей сессией — именно так чаще всего угоняют аккаунты. Поэтому не верьте этой странице, проверьте файл. Это читаемый JavaScript без минификации, и три поиска скажут почти всё:',
+      chk1: '→ ровно 2 совпадения, оба instagram.com',
+      chk2: '→ ровно 1 совпадение, только для заголовка запроса',
+      chk3: '→ 0 совпадений',
+      readCode: 'Открыть flocky.js',
+      readMore: 'Подробное объяснение',
+      langTitle: 'Языки интерфейса',
+      disclaimer: 'Не связано с Instagram или Meta. Автоматизация действий в аккаунте может противоречить Условиям использования Instagram. Используйте на своём аккаунте и на свой риск.'
+    },
+    hi: {
+      tagline: 'देखें कौन झुंड छोड़ गया।',
+      lede: 'अपनी फ़ॉलोइंग और फ़ॉलोअर्स सूची सीधे ब्राउज़र में मिलाएँ। कुछ भी अपलोड नहीं होता, किसी सर्वर पर कुछ नहीं रखा जाता।',
+      copy: 'कोड कॉपी करें', copying: 'पढ़ा जा रहा है…', copied: 'कॉपी हुआ — अब पेस्ट करें',
+      copyErr: 'फ़ाइल नहीं पढ़ी जा सकी',
+      note: 'flocky.js को सीधे इसी पेज से कॉपी करता है। जब तक आप पेस्ट न करें, कुछ नहीं चलता।',
+      noteDone: 'इसे Instagram कंसोल में पेस्ट करके Enter दबाएँ।',
+      noteErr: 'नीचे के बटन से flocky.js खोलकर मैन्युअल कॉपी करें।',
+      stepsTitle: 'तीन कदम',
+      step1: 'Chrome में instagram.com खोलें और सुनिश्चित करें कि आप लॉग इन हैं।',
+      step2: 'F12 दबाकर Console टैब खोलें। पहली बार Chrome <kbd>allow pasting</kbd> लिखकर Enter दबाने को कहेगा।',
+      step3: 'कोड पेस्ट करें, Enter दबाएँ। Flocky पूरी स्क्रीन पर खुलकर भाषा पूछेगा।',
+      mobileTitle: 'Android पर',
+      mobileBody: 'Flocky एक कंसोल स्क्रिप्ट है, इसलिए यह हर उस मोबाइल ब्राउज़र में चलती है जो JavaScript कंसोल देता है। Eruda Android Browser एक तरीका है: उसमें instagram.com खोलें, Eruda आइकन दबाकर कंसोल खोलें और पेस्ट करें। इंटरफ़ेस छोटी स्क्रीन के लिए बना है और टच पर टैप क्षेत्र बड़े कर देता है।',
+      mobileLink: 'Eruda Android Browser डाउनलोड करें',
+      warnTitle: 'Instagram की लाल चेतावनी के बारे में',
+      warnBody: 'वह चेतावनी सही है। कंसोल में पेस्ट किया कोड आपके पूरे सेशन के साथ चलता है, और अकाउंट इसी तरह सबसे ज़्यादा चोरी होते हैं। इसलिए इस पेज पर भरोसा न करें — फ़ाइल जाँचें। यह बिना मिनिफ़ाई किया पठनीय JavaScript है, और ये तीन सर्च लगभग सब बता देते हैं:',
+      chk1: '→ ठीक 2 परिणाम, दोनों instagram.com',
+      chk2: '→ ठीक 1 परिणाम, केवल रिक्वेस्ट हेडर के लिए',
+      chk3: '→ 0 परिणाम',
+      readCode: 'flocky.js पढ़ें',
+      readMore: 'पूरा विवरण',
+      langTitle: 'इंटरफ़ेस भाषाएँ',
+      disclaimer: 'Instagram या Meta से संबद्ध नहीं। अपने अकाउंट पर कार्रवाई स्वचालित करना Instagram की उपयोग शर्तों से टकरा सकता है। अपने ही अकाउंट पर, अपने जोखिम पर उपयोग करें।'
+    },
+    id: {
+      tagline: 'Lihat siapa yang meninggalkan kawanan.',
+      lede: 'Bandingkan daftar following dan followers Anda langsung di browser. Tidak ada yang diunggah atau disimpan di server.',
+      copy: 'Salin kodenya', copying: 'Membaca…', copied: 'Tersalin — sekarang tempel',
+      copyErr: 'Berkas tidak bisa dibaca',
+      note: 'Menyalin flocky.js langsung dari halaman ini. Tidak ada yang berjalan sampai Anda menempelkannya.',
+      noteDone: 'Tempel ke konsol Instagram lalu tekan Enter.',
+      noteErr: 'Buka flocky.js lewat tombol di bawah dan salin manual.',
+      stepsTitle: 'Tiga langkah',
+      step1: 'Buka instagram.com di Chrome dan pastikan Anda sudah login.',
+      step2: 'Tekan F12 lalu buka tab Console. Pertama kali, Chrome meminta Anda mengetik <kbd>allow pasting</kbd> dan menekan Enter.',
+      step3: 'Tempel kodenya, tekan Enter. Flocky terbuka layar penuh dan menanyakan bahasa Anda.',
+      mobileTitle: 'Di Android',
+      mobileBody: 'Flocky adalah skrip konsol, jadi bisa jalan di browser mobile mana pun yang menyediakan konsol JavaScript. Eruda Android Browser salah satunya: buka instagram.com di sana, ketuk ikon Eruda untuk membuka konsol, lalu tempel. Antarmukanya dibuat untuk layar sempit dan memperbesar area sentuh.',
+      mobileLink: 'Unduh Eruda Android Browser',
+      warnTitle: 'Tentang peringatan merah dari Instagram',
+      warnBody: 'Peringatan itu benar. Kode yang ditempel di konsol berjalan dengan seluruh sesi Anda, dan begitulah kebanyakan akun dicuri. Jadi jangan percaya halaman ini — periksa berkasnya. Ini JavaScript terbaca tanpa minifikasi, dan tiga pencarian ini menjelaskan hampir semuanya:',
+      chk1: '→ tepat 2 hasil, keduanya instagram.com',
+      chk2: '→ tepat 1 hasil, hanya untuk menyusun header',
+      chk3: '→ 0 hasil',
+      readCode: 'Baca flocky.js',
+      readMore: 'Penjelasan lengkap',
+      langTitle: 'Bahasa antarmuka',
+      disclaimer: 'Tidak berafiliasi dengan Instagram atau Meta. Mengotomatiskan tindakan pada akun Anda bisa bertentangan dengan Ketentuan Penggunaan Instagram. Gunakan pada akun sendiri, dengan risiko sendiri.'
+    },
+    zh: {
+      tagline: '看看谁离开了鸟群。',
+      lede: '直接在浏览器里比对你的关注与粉丝列表。不上传任何数据，也不在任何服务器上保存。',
+      copy: '复制代码', copying: '读取中…', copied: '已复制 — 去粘贴吧',
+      copyErr: '无法读取文件',
+      note: '直接从本页复制 flocky.js。在你亲自粘贴之前，什么都不会运行。',
+      noteDone: '粘贴到 Instagram 控制台并按 Enter。',
+      noteErr: '用下面的按钮打开 flocky.js 手动复制。',
+      stepsTitle: '三个步骤',
+      step1: '在 Chrome 中打开 instagram.com，并确认已登录。',
+      step2: '按 F12 打开 Console 标签页。首次使用时，Chrome 会要求你输入 <kbd>allow pasting</kbd> 并按 Enter。',
+      step3: '粘贴代码并按 Enter。Flocky 会全屏打开并询问你的语言。',
+      mobileTitle: '在 Android 上',
+      mobileBody: 'Flocky 是一个控制台脚本，因此任何能提供 JavaScript 控制台的移动浏览器都能运行它。Eruda Android Browser 是其中一种方式：在它里面打开 instagram.com，点击 Eruda 图标打开控制台，然后粘贴。界面为窄屏设计，并会在触屏上放大点按区域。',
+      mobileLink: '下载 Eruda Android Browser',
+      warnTitle: '关于 Instagram 显示的红色警告',
+      warnBody: '那条警告是对的。粘贴到控制台的代码会以你的完整登录状态运行，账号被盗大多正是这样发生的。所以不要相信这个页面，去看文件本身。它是未压缩的可读 JavaScript，三次搜索几乎能说明一切：',
+      chk1: '→ 恰好 2 个结果，都是 instagram.com',
+      chk2: '→ 恰好 1 个结果，仅用于构造请求头',
+      chk3: '→ 0 个结果',
+      readCode: '阅读 flocky.js',
+      readMore: '完整说明',
+      langTitle: '界面语言',
+      disclaimer: '与 Instagram 或 Meta 无关。在账号上自动执行操作可能违反 Instagram 使用条款。请在自己的账号上使用，风险自负。'
+    },
+    ko: {
+      tagline: '무리를 떠난 사람을 확인하세요.',
+      lede: '팔로잉과 팔로워 목록을 브라우저에서 바로 비교합니다. 아무것도 업로드되지 않고 서버에 저장되지도 않습니다.',
+      copy: '코드 복사', copying: '읽는 중…', copied: '복사됨 — 이제 붙여넣으세요',
+      copyErr: '파일을 읽을 수 없습니다',
+      note: '이 페이지에서 flocky.js를 바로 복사합니다. 직접 붙여넣기 전까지 아무것도 실행되지 않습니다.',
+      noteDone: 'Instagram 콘솔에 붙여넣고 Enter를 누르세요.',
+      noteErr: '아래 버튼으로 flocky.js를 열어 직접 복사하세요.',
+      stepsTitle: '세 단계',
+      step1: 'Chrome에서 instagram.com을 열고 로그인 상태인지 확인하세요.',
+      step2: 'F12를 눌러 Console 탭을 엽니다. 처음에는 Chrome이 <kbd>allow pasting</kbd> 입력 후 Enter를 요구합니다.',
+      step3: '코드를 붙여넣고 Enter. Flocky가 전체 화면으로 열리며 언어를 묻습니다.',
+      mobileTitle: 'Android에서',
+      mobileBody: 'Flocky는 콘솔 스크립트라서 JavaScript 콘솔을 제공하는 모바일 브라우저라면 어디서든 실행됩니다. Eruda Android Browser도 그중 하나입니다: 그 안에서 instagram.com을 열고 Eruda 아이콘을 눌러 콘솔을 연 뒤 붙여넣으세요. 인터페이스는 좁은 화면에 맞춰져 있고 터치에서는 탭 영역을 키웁니다.',
+      mobileLink: 'Eruda Android Browser 받기',
+      warnTitle: 'Instagram이 보여주는 빨간 경고에 대하여',
+      warnBody: '그 경고는 옳습니다. 콘솔에 붙여넣은 코드는 당신의 세션 전체 권한으로 실행되며, 계정 도용은 대부분 이렇게 일어납니다. 그러니 이 페이지를 믿지 말고 파일을 확인하세요. 압축하지 않은 읽을 수 있는 JavaScript이며, 세 번의 검색이 거의 전부를 말해줍니다:',
+      chk1: '→ 정확히 2건, 둘 다 instagram.com',
+      chk2: '→ 정확히 1건, 요청 헤더를 만들 때만',
+      chk3: '→ 0건',
+      readCode: 'flocky.js 읽기',
+      readMore: '자세한 설명',
+      langTitle: '인터페이스 언어',
+      disclaimer: 'Instagram 또는 Meta와 무관합니다. 계정에서 작업을 자동화하는 것은 Instagram 이용약관과 충돌할 수 있습니다. 본인 계정에서 본인 책임으로 사용하세요.'
+    }
+  };
+
+  var KEY = 'flocky.lang';
+  var btn = document.getElementById('copy');
+  var label = document.getElementById('copyLabel');
+  var note = document.getElementById('copyNote');
+  var lang = 'en';
+
+  function pick() {
+    try {
+      var saved = localStorage.getItem(KEY);
+      if (saved) {
+        var code = saved.charAt(0) === '"' ? saved.slice(1, -1) : saved;
+        if (T[code]) return code;
+      }
+    } catch (e) { /* storage blocked */ }
+    var nav = (navigator.language || 'en').toLowerCase();
+    if (nav.indexOf('pt') === 0) return 'pt';
+    if (nav.indexOf('zh') === 0) return 'zh';
+    var base = nav.split('-')[0];
+    return T[base] ? base : 'en';
+  }
+
+  function apply(code) {
+    lang = code;
+    var dict = T[code];
+    document.documentElement.lang = code;
+
+    // Values may carry a <kbd> tag, so they are trusted literals from T above.
+    Array.prototype.forEach.call(document.querySelectorAll('[data-i]'), function (el) {
+      var v = dict[el.getAttribute('data-i')];
+      if (v !== undefined) el.innerHTML = v;
+    });
+
+    Array.prototype.forEach.call(document.querySelectorAll('#langbar button'), function (b) {
+      b.setAttribute('aria-pressed', String(b.dataset.code === code));
+    });
+
+    resetButton();
+  }
+
+  function resetButton() {
+    btn.dataset.state = '';
+    label.textContent = T[lang].copy;
+    note.textContent = T[lang].note;
+  }
+
+  LANGS.forEach(function (pair) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = pair[1];
+    b.dataset.code = pair[0];
+    b.addEventListener('click', function () {
+      try { localStorage.setItem(KEY, JSON.stringify(pair[0])); } catch (e) { /* ignore */ }
+      apply(pair[0]);
+    });
+    document.getElementById('langbar').appendChild(b);
+  });
+
+  var resetTimer = null;
+
+  btn.addEventListener('click', function () {
+    clearTimeout(resetTimer);
+    btn.dataset.state = '';
+    label.textContent = T[lang].copying;
+
+    // Read the very file this repository ships, so the page can never hand out
+    // code that differs from what a visitor can inspect.
+    fetch('./flocky.js', { cache: 'no-store' })
+      .then(function (res) {
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return res.text();
+      })
+      .then(function (code) {
+        if (!navigator.clipboard || !navigator.clipboard.writeText) throw new Error('no clipboard');
+        return navigator.clipboard.writeText(code).then(function () { return code.length; });
+      })
+      .then(function (size) {
+        btn.dataset.state = 'done';
+        label.textContent = T[lang].copied;
+        note.textContent = T[lang].noteDone + '  (' + Math.round(size / 1024) + ' KB)';
+        resetTimer = setTimeout(resetButton, 6000);
+      })
+      .catch(function () {
+        btn.dataset.state = 'error';
+        label.textContent = T[lang].copyErr;
+        note.textContent = T[lang].noteErr;
+        resetTimer = setTimeout(resetButton, 6000);
+      });
+  });
+
+  apply(pick());
+})();
+</script>
+</body>
+</html>

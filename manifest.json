@@ -1,0 +1,16 @@
+{
+  "manifest_version": 3,
+  "name": "Flocky",
+  "version": "1.0.0",
+  "description": "See who left the flock — compare your Instagram following and followers lists locally.",
+  "permissions": ["scripting"],
+  "host_permissions": ["https://www.instagram.com/*"],
+  "background": { "service_worker": "background.js" },
+  "action": { "default_title": "Flocky — scan this account" },
+  "web_accessible_resources": [
+    {
+      "resources": ["flocky.js"],
+      "matches": ["https://www.instagram.com/*"]
+    }
+  ]
+}
