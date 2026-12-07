@@ -108,7 +108,31 @@
 
   /* ---------- copy action ---------- */
 
-  .action { text-align: center; padding: 32px 0 10px; }
+  .action {
+    margin-top: 28px;
+    padding: clamp(14px, 4vw, 24px);
+    background: var(--ink-2);
+    border: 1px solid var(--line);
+    border-radius: 20px;
+  }
+  .code-meta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 16px; }
+  .code-meta a { color: #c7bcff; font-size: 13px; text-underline-offset: 3px; }
+  .code-meta strong { font: 600 14px ui-monospace, monospace; }
+  .code-preview {
+    margin: 12px 0 16px;
+    padding: 12px;
+    max-height: 9.5em;
+    overflow: auto;
+    white-space: pre;
+    color: var(--mint);
+    background: var(--ink);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    font: 13px/1.55 ui-monospace, SFMono-Regular, Consolas, monospace;
+  }
+  .copy-actions { display: flex; flex-wrap: wrap; align-items: stretch; gap: 10px; }
+  .copy-actions .btn { display: inline-flex; align-items: center; justify-content: center; }
+  .action :is(a, pre):focus-visible { outline: 2px solid var(--mint); outline-offset: 3px; }
 
   .copy {
     font: inherit;
@@ -285,6 +309,12 @@
   </header>
 
   <div class="action">
+    <div class="code-meta">
+      <strong>flocky.js</strong>
+      <a href="./flocky.js" data-i="readCode"></a>
+    </div>
+    <pre class="code-preview" id="codePreview" tabindex="0" aria-label="flocky.js"><code></code></pre>
+    <div class="copy-actions">
     <button class="copy" id="copy" type="button">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -293,7 +323,9 @@
       </svg>
       <span id="copyLabel"></span>
     </button>
-    <small id="copyNote"></small>
+    <a class="btn" href="./demo.html?auto" data-i="tryDemo"></a>
+    </div>
+    <small id="copyNote" role="status" aria-live="polite"></small>
   </div>
 
   <section>
@@ -369,7 +401,7 @@
       noteErr: 'Open flocky.js with the button below and copy it manually.',
       stepsTitle: 'Three steps',
       step1: 'Open instagram.com in Chrome and make sure you are logged in.',
-      step2: 'Press F12 and open the Console tab. The first time, Chrome asks you to type <kbd>allow pasting</kbd> and press Enter.',
+      step2: 'Open the Console tab (Windows/Linux: <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>J</kbd>; macOS: <kbd>⌘</kbd> + <kbd>Option</kbd> + <kbd>J</kbd>). If the browser blocks pasting, try the demo.',
       step3: 'Paste the code, press Enter. Flocky opens full screen and asks for your language.',
       mobileTitle: 'On Android',
       mobileBody: 'Flocky is a console script, so any mobile browser that gives you a JavaScript console can run it. Eruda Android Browser is one way: open instagram.com in it, tap the Eruda icon to open the console, then paste. The interface is built for narrow screens and enlarges its tap targets on touch.',
@@ -394,7 +426,7 @@
       noteErr: 'Aşağıdaki düğmeyle flocky.js dosyasını açıp elle kopyala.',
       stepsTitle: 'Üç adım',
       step1: 'Chrome’da instagram.com’u aç ve giriş yaptığından emin ol.',
-      step2: 'F12’ye bas, Console sekmesine geç. İlk seferde Chrome <kbd>allow pasting</kbd> yazıp Enter’a basmanı ister.',
+      step2: 'Console sekmesini aç (Windows/Linux: <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>J</kbd>; macOS: <kbd>⌘</kbd> + <kbd>Option</kbd> + <kbd>J</kbd>). Tarayıcı yapıştırmayı engellerse demoyu dene.',
       step3: 'Kodu yapıştır, Enter’a bas. Flocky tam ekran açılır ve dilini sorar.',
       mobileTitle: 'Android\'de',
       mobileBody: 'Flocky bir konsol scripti; sana JavaScript konsolu veren her mobil tarayıcıda çalışır. Eruda Android Browser bunun bir yolu: içinde instagram.com’u aç, Eruda ikonuna dokunup konsolu aç ve yapıştır. Arayüz dar ekranlar için yapıldı ve dokunmatikte hedefleri büyütüyor.',
@@ -419,7 +451,7 @@
       noteErr: 'Abre flocky.js con el botón de abajo y cópialo a mano.',
       stepsTitle: 'Tres pasos',
       step1: 'Abre instagram.com en Chrome y asegúrate de haber iniciado sesión.',
-      step2: 'Pulsa F12 y abre la pestaña Console. La primera vez, Chrome te pide escribir <kbd>allow pasting</kbd> y pulsar Enter.',
+      step2: 'Pulsa F12 y abre la pestaña Console. Si el navegador bloquea el pegado, prueba la demo.',
       step3: 'Pega el código y pulsa Enter. Flocky se abre a pantalla completa y te pregunta el idioma.',
       mobileTitle: 'En Android',
       mobileBody: 'Flocky es un script de consola, así que funciona en cualquier navegador móvil que te dé una consola de JavaScript. Eruda Android Browser es una opción: abre instagram.com en él, toca el icono de Eruda para abrir la consola y pega. La interfaz está pensada para pantallas estrechas y agranda los objetivos táctiles.',
@@ -444,7 +476,7 @@
       noteErr: 'Abra o flocky.js no botão abaixo e copie manualmente.',
       stepsTitle: 'Três passos',
       step1: 'Abra o instagram.com no Chrome e confirme que está logado.',
-      step2: 'Pressione F12 e abra a aba Console. Na primeira vez, o Chrome pede para digitar <kbd>allow pasting</kbd> e apertar Enter.',
+      step2: 'Pressione F12 e abra a aba Console. Se o navegador bloquear a colagem, experimente a demonstração.',
       step3: 'Cole o código e aperte Enter. O Flocky abre em tela cheia e pergunta seu idioma.',
       mobileTitle: 'No Android',
       mobileBody: 'O Flocky é um script de console, então funciona em qualquer navegador móvel que ofereça um console JavaScript. O Eruda Android Browser é uma opção: abra o instagram.com nele, toque no ícone do Eruda para abrir o console e cole. A interface foi feita para telas estreitas e aumenta os alvos de toque.',
@@ -469,7 +501,7 @@
       noteErr: 'Откройте flocky.js кнопкой ниже и скопируйте вручную.',
       stepsTitle: 'Три шага',
       step1: 'Откройте instagram.com в Chrome и убедитесь, что вы вошли в аккаунт.',
-      step2: 'Нажмите F12 и откройте вкладку Console. В первый раз Chrome попросит ввести <kbd>allow pasting</kbd> и нажать Enter.',
+      step2: 'Нажмите F12 и откройте вкладку Console. Если браузер блокирует вставку, попробуйте демо.',
       step3: 'Вставьте код и нажмите Enter. Flocky откроется на весь экран и спросит язык.',
       mobileTitle: 'На Android',
       mobileBody: 'Flocky — это консольный скрипт, поэтому он работает в любом мобильном браузере с консолью JavaScript. Один из вариантов — Eruda Android Browser: откройте в нём instagram.com, нажмите значок Eruda, чтобы открыть консоль, и вставьте код. Интерфейс рассчитан на узкие экраны и увеличивает области нажатия на сенсоре.',
@@ -494,7 +526,7 @@
       noteErr: 'नीचे के बटन से flocky.js खोलकर मैन्युअल कॉपी करें।',
       stepsTitle: 'तीन कदम',
       step1: 'Chrome में instagram.com खोलें और सुनिश्चित करें कि आप लॉग इन हैं।',
-      step2: 'F12 दबाकर Console टैब खोलें। पहली बार Chrome <kbd>allow pasting</kbd> लिखकर Enter दबाने को कहेगा।',
+      step2: 'F12 दबाकर Console टैब खोलें। अगर ब्राउज़र पेस्ट करने से रोकता है, तो डेमो आज़माएँ।',
       step3: 'कोड पेस्ट करें, Enter दबाएँ। Flocky पूरी स्क्रीन पर खुलकर भाषा पूछेगा।',
       mobileTitle: 'Android पर',
       mobileBody: 'Flocky एक कंसोल स्क्रिप्ट है, इसलिए यह हर उस मोबाइल ब्राउज़र में चलती है जो JavaScript कंसोल देता है। Eruda Android Browser एक तरीका है: उसमें instagram.com खोलें, Eruda आइकन दबाकर कंसोल खोलें और पेस्ट करें। इंटरफ़ेस छोटी स्क्रीन के लिए बना है और टच पर टैप क्षेत्र बड़े कर देता है।',
@@ -519,7 +551,7 @@
       noteErr: 'Buka flocky.js lewat tombol di bawah dan salin manual.',
       stepsTitle: 'Tiga langkah',
       step1: 'Buka instagram.com di Chrome dan pastikan Anda sudah login.',
-      step2: 'Tekan F12 lalu buka tab Console. Pertama kali, Chrome meminta Anda mengetik <kbd>allow pasting</kbd> dan menekan Enter.',
+      step2: 'Tekan F12 lalu buka tab Console. Jika browser memblokir penempelan, coba demo.',
       step3: 'Tempel kodenya, tekan Enter. Flocky terbuka layar penuh dan menanyakan bahasa Anda.',
       mobileTitle: 'Di Android',
       mobileBody: 'Flocky adalah skrip konsol, jadi bisa jalan di browser mobile mana pun yang menyediakan konsol JavaScript. Eruda Android Browser salah satunya: buka instagram.com di sana, ketuk ikon Eruda untuk membuka konsol, lalu tempel. Antarmukanya dibuat untuk layar sempit dan memperbesar area sentuh.',
@@ -544,7 +576,7 @@
       noteErr: '用下面的按钮打开 flocky.js 手动复制。',
       stepsTitle: '三个步骤',
       step1: '在 Chrome 中打开 instagram.com，并确认已登录。',
-      step2: '按 F12 打开 Console 标签页。首次使用时，Chrome 会要求你输入 <kbd>allow pasting</kbd> 并按 Enter。',
+      step2: '按 F12 打开 Console 标签页。如果浏览器阻止粘贴，请试用演示。',
       step3: '粘贴代码并按 Enter。Flocky 会全屏打开并询问你的语言。',
       mobileTitle: '在 Android 上',
       mobileBody: 'Flocky 是一个控制台脚本，因此任何能提供 JavaScript 控制台的移动浏览器都能运行它。Eruda Android Browser 是其中一种方式：在它里面打开 instagram.com，点击 Eruda 图标打开控制台，然后粘贴。界面为窄屏设计，并会在触屏上放大点按区域。',
@@ -569,7 +601,7 @@
       noteErr: '아래 버튼으로 flocky.js를 열어 직접 복사하세요.',
       stepsTitle: '세 단계',
       step1: 'Chrome에서 instagram.com을 열고 로그인 상태인지 확인하세요.',
-      step2: 'F12를 눌러 Console 탭을 엽니다. 처음에는 Chrome이 <kbd>allow pasting</kbd> 입력 후 Enter를 요구합니다.',
+      step2: 'F12를 눌러 Console 탭을 엽니다. 브라우저가 붙여넣기를 차단하면 데모를 사용해 보세요.',
       step3: '코드를 붙여넣고 Enter. Flocky가 전체 화면으로 열리며 언어를 묻습니다.',
       mobileTitle: 'Android에서',
       mobileBody: 'Flocky는 콘솔 스크립트라서 JavaScript 콘솔을 제공하는 모바일 브라우저라면 어디서든 실행됩니다. Eruda Android Browser도 그중 하나입니다: 그 안에서 instagram.com을 열고 Eruda 아이콘을 눌러 콘솔을 연 뒤 붙여넣으세요. 인터페이스는 좁은 화면에 맞춰져 있고 터치에서는 탭 영역을 키웁니다.',
@@ -587,9 +619,18 @@
   };
 
   var KEY = 'flocky.lang';
+  var demoLabels = {
+    tr: 'Örnek hesaplarla dene', en: 'Try with sample accounts', es: 'Probar con cuentas de ejemplo',
+    pt: 'Testar com contas de exemplo', ru: 'Попробовать на примерах', hi: 'उदाहरण खातों के साथ आज़माएँ',
+    id: 'Coba dengan akun contoh', zh: '使用示例账号试用', ko: '예제 계정으로 체험하기'
+  };
   var btn = document.getElementById('copy');
   var label = document.getElementById('copyLabel');
   var note = document.getElementById('copyNote');
+  var preview = document.querySelector('#codePreview code');
+  var source = '';
+  var isLoading = true;
+  var loadFailed = false;
   var lang = 'en';
 
   function pick() {
@@ -614,7 +655,8 @@
 
     // Values may carry a <kbd> tag, so they are trusted literals from T above.
     Array.prototype.forEach.call(document.querySelectorAll('[data-i]'), function (el) {
-      var v = dict[el.getAttribute('data-i')];
+      var key = el.getAttribute('data-i');
+      var v = key === 'tryDemo' ? demoLabels[code] : dict[key];
       if (v !== undefined) el.innerHTML = v;
     });
 
@@ -627,8 +669,10 @@
 
   function resetButton() {
     btn.dataset.state = '';
-    label.textContent = T[lang].copy;
-    note.textContent = T[lang].note;
+    btn.disabled = isLoading || loadFailed || !source;
+    label.textContent = isLoading ? T[lang].copying : T[lang].copy;
+    note.textContent = loadFailed ? T[lang].noteErr : T[lang].note;
+    if (!source) preview.textContent = loadFailed ? T[lang].copyErr : T[lang].copying;
   }
 
   LANGS.forEach(function (pair) {
@@ -647,35 +691,39 @@
 
   btn.addEventListener('click', function () {
     clearTimeout(resetTimer);
-    btn.dataset.state = '';
-    label.textContent = T[lang].copying;
-
-    // Read the very file this repository ships, so the page can never hand out
-    // code that differs from what a visitor can inspect.
-    fetch('./flocky.js', { cache: 'no-store' })
-      .then(function (res) {
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        return res.text();
-      })
-      .then(function (code) {
-        if (!navigator.clipboard || !navigator.clipboard.writeText) throw new Error('no clipboard');
-        return navigator.clipboard.writeText(code).then(function () { return code.length; });
-      })
-      .then(function (size) {
+    if (!navigator.clipboard || !navigator.clipboard.writeText) {
+      showCopyError();
+      return;
+    }
+    navigator.clipboard.writeText(source)
+      .then(function () {
         btn.dataset.state = 'done';
         label.textContent = T[lang].copied;
-        note.textContent = T[lang].noteDone + '  (' + Math.round(size / 1024) + ' KB)';
+        note.textContent = T[lang].noteDone;
         resetTimer = setTimeout(resetButton, 6000);
       })
-      .catch(function () {
-        btn.dataset.state = 'error';
-        label.textContent = T[lang].copyErr;
-        note.textContent = T[lang].noteErr;
-        resetTimer = setTimeout(resetButton, 6000);
-      });
+      .catch(showCopyError);
   });
 
+  function showCopyError() {
+    btn.dataset.state = 'error';
+    note.textContent = T[lang].noteErr;
+    resetTimer = setTimeout(resetButton, 6000);
+  }
+
   apply(pick());
+  fetch('./flocky.js', { cache: 'no-store' })
+    .then(function (res) {
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return res.text();
+    })
+    .then(function (code) {
+      source = code;
+      var lines = code.split('\n');
+      preview.textContent = lines.slice(0, 9).join('\n') + (lines.length > 9 ? '\n…' : '');
+    })
+    .catch(function () { loadFailed = true; })
+    .finally(function () { isLoading = false; resetButton(); });
 })();
 </script>
 </body>

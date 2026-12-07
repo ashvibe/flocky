@@ -4,34 +4,47 @@
 
 **See who left the flock.**
 
-Find the Instagram accounts you follow that never followed you back — then unfollow only the ones
-you choose, at a pace that tries not to get your account restricted.
+Instagram’da takip ettiğin ama seni geri takip etmeyen hesapları gör.
 
-Runs entirely in your own browser tab. No server, no login form, no API key, nothing uploaded.
+Compare your Instagram following and followers lists in your browser.
 
-[Get the code](https://ashvibe.github.io/flocky/) · [Read the source](flocky.js) · [MIT](LICENSE)
+**[Kodu kopyala / Copy the code](https://ashvibe.github.io/flocky/)** · **[Demoyu dene / Try the demo](https://ashvibe.github.io/flocky/demo.html?auto)** · [Source](flocky.js) · [MIT](LICENSE)
 
 </div>
 
 ---
 
-## Hızlı başlangıç · Quick start
+## İlk kez mi kullanıyorsun? · Quick start
 
-**Türkçe**
+[![Flocky kod önizlemesi ve Kodu kopyala düğmesi / Flocky code preview and copy button](assets/copy-code.webp)](https://ashvibe.github.io/flocky/)
 
-1. [Örnek hesaplarla demoyu aç](https://ashvibe.github.io/flocky/demo.html?auto). Instagram'a giriş gerekmez. Ekrandaki hesaplar örnektir.
-2. **Geri takip etmeyenler** sekmesinde, takip ettiğin ama seni takip etmeyen hesapları görürsün. **Karşılıklı** sekmesinde iki taraf da birbirini takip eder. Yıldız, hesabı **Korunanlar** listesine ekler.
-3. Kendi hesabınla kullanmak istiyorsan [kurulum ve tarayıcı güvenliği notlarını](#install) oku. Flocky hesabındaki takip durumunu ancak sen işlemi onaylarsan değiştirir. Yalnızca listeyi görmek istiyorsan taramadan sonra durabilirsin.
+**Türkçe** · [Örnek hesaplarla demoyu aç](https://ashvibe.github.io/flocky/demo.html?auto). Instagram’a giriş gerekmez. Kendi hesabınla kullanmak için aşağıdaki masaüstü adımlarını izle.
 
-`429` görürsen Instagram istekleri sınırlandırmıştır. Taramayı durdur ve art arda yeniden başlatma. Chrome eklentisi deneysel ve henüz doğrulanmadı.
+**English** · [Open the demo with sample accounts](https://ashvibe.github.io/flocky/demo.html?auto). No Instagram sign-in is required. Follow the desktop steps below to use your own account.
 
-**English**
+## Masaüstü kullanımı · Desktop setup
 
-1. [Open the demo with sample accounts](https://ashvibe.github.io/flocky/demo.html?auto). No Instagram sign-in is required. The accounts are generated for the demo.
-2. **Not following back** shows accounts you follow that don't follow you. **Mutual** shows accounts that follow you back. Star an account to add it to **Protected**.
-3. To use your own account, read the [setup and browser security notes](#install). Flocky changes who you follow only after you confirm an action. You can stop after scanning if you only want to see the list.
+### Türkçe
 
-If you see `429`, Instagram is rate-limiting requests. Stop the scan and avoid restarting it repeatedly. The Chrome extension is experimental and unverified.
+1. [Flocky sayfasını aç](https://ashvibe.github.io/flocky/) ve **Kodu kopyala** düğmesine bas.
+2. Yeni sekmede [instagram.com](https://www.instagram.com/) adresini aç ve kendi hesabına giriş yap.
+3. Instagram sekmesinde **Console (Konsol)** panelini aç. Windows/Linux’ta **Ctrl + Shift + J**, macOS’te **⌘ + Option + J**.
+4. [Konsol güvenliği notunu](#-about-that-console-warning) oku. Yapıştırma engellenirse örnek demoyu kullan. Konsol izin veriyorsa inceleyip kopyaladığın Flocky kodunu yapıştır ve **Enter**’a bas. Flocky açılınca **Taramayı başlat** düğmesine bas.
+5. **Geri takip etmeyenler** listesini incele. Bir hesabı **Korunanlar** listesine eklemek için yıldızına bas. Sadece listeyi görmek istiyorsan burada durabilirsin.
+
+![Flocky başlangıç ekranı ve Taramayı başlat düğmesi / Flocky start screen and scan button](assets/start-scan.webp)
+
+### English
+
+1. [Open Flocky](https://ashvibe.github.io/flocky/) and click **Copy the code**.
+2. Open [instagram.com](https://www.instagram.com/) in a new tab and sign in to your own account.
+3. Open **Console** in the Instagram tab. Use **Ctrl + Shift + J** on Windows/Linux or **⌘ + Option + J** on macOS.
+4. Read the [console safety note](#-about-that-console-warning). If pasting is blocked, use the sample demo. If the console allows pasting, paste the Flocky code you reviewed and copied, then press **Enter**. Click **Start scan** when Flocky opens.
+5. Review **Not following back**. Star an account to add it to **Protected**. You can stop here if you only want to see the list.
+
+![Flocky örnek sonuç ekranı / Flocky results with sample accounts](assets/sample-results.webp)
+
+> **429** · Instagram istekleri sınırlıyor. Taramayı durdur ve art arda yeniden başlatma. / Instagram is rate-limiting requests. Stop the scan and avoid restarting it repeatedly.
 
 ## What it does
 
@@ -57,17 +70,10 @@ four views:
 
 ### Paste it into the console
 
-1. Open [instagram.com](https://www.instagram.com) in a desktop browser and make sure you are
-   logged in.
-2. Press <kbd>F12</kbd> (or <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>J</kbd>) and open the **Console**
-   tab. If Chrome blocks pasting, use the sample demo instead.
-3. Open [flocky.js](flocky.js), select all, copy, paste into the console, press Enter.
+Follow the desktop steps above and read the [console safety note](#-about-that-console-warning).
 
-Instagram shows a red warning before you paste. **It is right** — read
-[the section below](#-about-that-console-warning) before you do anything.
-
-The [project page](https://ashvibe.github.io/flocky/) has a one-click copy button that reads
-`flocky.js` straight from this repository, so what you copy is always what you can inspect here.
+The [project page](https://ashvibe.github.io/flocky/) displays a preview and copies the complete
+[`flocky.js`](flocky.js) file served alongside it.
 
 ### On Android
 
