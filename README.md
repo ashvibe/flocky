@@ -1,14 +1,12 @@
 <div align="center">
 
-# 🦉 Flocky
+# 🦉 Flocky — Instagram Unfollowers Checker
 
-**See who left the flock.**
+**Instagram’da seni geri takip etmeyenleri gör.**
 
-Instagram’da takip ettiğin ama seni geri takip etmeyen hesapları gör.
+See who doesn’t follow you back on Instagram. Flocky compares your followers and following lists in your browser.
 
-Compare your Instagram following and followers lists in your browser.
-
-[English instructions](#english) · [Source](flocky.js) · [MIT](LICENSE)
+[Flocky web sitesi](https://ashvibe.github.io/flocky/) · [Türkçe rehber](https://ashvibe.github.io/flocky/tr/) · [English instructions](#english) · [Source](flocky.js) · [MIT](LICENSE)
 
 </div>
 

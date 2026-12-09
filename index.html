@@ -3,8 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Flocky — see who left the flock</title>
-<meta name="description" content="Compare your Instagram following and followers lists locally. No server, no login, nothing uploaded.">
+<title>Instagram Unfollowers Checker | Flocky</title>
+<meta name="description" content="See who doesn’t follow you back on Instagram. Flocky compares your followers and following lists in your browser. Try the demo with sample accounts.">
+<link rel="canonical" href="https://ashvibe.github.io/flocky/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Flocky">
+<meta property="og:title" content="Instagram Unfollowers Checker | Flocky">
+<meta property="og:description" content="See who doesn’t follow you back on Instagram. Compare your lists in your browser or try the demo with sample accounts.">
+<meta property="og:url" content="https://ashvibe.github.io/flocky/">
+<meta property="og:image" content="https://ashvibe.github.io/flocky/assets/sample-results.webp">
+<meta property="og:image:alt" content="Flocky showing Instagram follow-back results with sample accounts">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'><rect width='48' height='48' rx='14' fill='%237c5cff'/><circle cx='18' cy='22' r='4' fill='%23fff'/><circle cx='30' cy='22' r='4' fill='%23fff'/></svg>">
 
 <!--
@@ -311,17 +319,17 @@
       <path d="M24 26.8 26.3 30.4h-4.6Z" fill="#ffc46b"/>
     </svg>
     <p class="wordmark">Flocky</p>
-    <h1 data-i="tagline"></h1>
-    <p class="lede" data-i="lede"></p>
+    <h1 data-i="tagline">See who doesn’t follow you back on Instagram</h1>
+    <p class="lede" data-i="lede">Flocky compares your Instagram followers and following lists in your browser.</p>
   </header>
 
   <section class="action" aria-labelledby="live-title">
-    <h2 id="live-title" data-i="liveTitle"></h2>
+    <h2 id="live-title" data-i="liveTitle">Use Flocky on my Instagram account</h2>
     <div class="code-meta">
       <strong>flocky.js</strong>
       <a href="./flocky.js" data-i="readCode"></a>
     </div>
-    <pre class="code-preview" id="codePreview" tabindex="0" aria-label="flocky.js"><code></code></pre>
+    <pre class="code-preview" id="codePreview" tabindex="0" aria-label="flocky.js" data-nosnippet><code></code></pre>
     <button class="copy" id="copy" type="button">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -334,9 +342,9 @@
   </section>
 
   <section class="action demo-action" aria-labelledby="demo-title">
-    <h2 id="demo-title" data-i="demoTitle"></h2>
-    <p class="action-intro" data-i="demoDescription"></p>
-    <a class="btn" href="./demo.html?auto" data-i="tryDemo"></a>
+    <h2 id="demo-title" data-i="demoTitle">Just try the demo</h2>
+    <p class="action-intro" data-i="demoDescription">Explore Flocky with sample accounts. No Instagram sign-in or console needed.</p>
+    <a class="btn" href="./demo.html?auto" data-i="tryDemo">Try with sample accounts</a>
   </section>
 
   <section>
@@ -395,7 +403,7 @@
 
   <footer>
     <p data-i="disclaimer"></p>
-    <p>MIT · <a href="https://github.com/ashvibe/flocky">GitHub</a></p>
+    <p>MIT · <a href="https://github.com/ashvibe/flocky">GitHub</a> · <a href="./tr/" lang="tr">Türkçe kullanım rehberi</a></p>
   </footer>
 
 </div>
@@ -412,7 +420,7 @@
 
   var T = {
     en: {
-      tagline: 'See who left the flock.',
+      tagline: 'See who doesn’t follow you back on Instagram',
       lede: 'Compare your Instagram following and followers lists right in your browser. Nothing is uploaded, nothing is stored on a server.',
       copy: 'Copy the code', copying: 'Reading…', copied: 'Copied — now paste it',
       copyErr: 'Could not read the file',
@@ -441,7 +449,7 @@
       disclaimer: 'Not affiliated with Instagram or Meta. Automating actions on your account may conflict with Instagram’s Terms of Use. Use it on your own account, at your own risk.'
     },
     tr: {
-      tagline: 'Sürüden ayrılanları gör.',
+      tagline: 'Instagram’da seni geri takip etmeyenleri gör',
       lede: 'Takip ettiklerin ve takipçilerin listesini doğrudan tarayıcında karşılaştır. Hiçbir veri yüklenmez, hiçbir sunucuda saklanmaz.',
       copy: 'Kodu kopyala', copying: 'Okunuyor…', copied: 'Kopyalandı — şimdi yapıştır',
       copyErr: 'Dosya okunamadı',
@@ -662,6 +670,8 @@
   var lang = 'en';
 
   function pick() {
+    var requested = new URLSearchParams(location.search).get('lang');
+    if (LANGS.some(function (pair) { return pair[0] === requested; })) return requested;
     try {
       var saved = localStorage.getItem(KEY);
       if (saved) {
