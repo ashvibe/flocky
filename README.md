@@ -186,10 +186,8 @@ the totals — so the number on the completion screen is the number that actuall
 number of requests it sent. Only proven unfollows advance the success count, the daily tally, the
 green rows and the mascot's animation.
 
-A reply is also checked for *being* an API reply. An HTTP 200 carrying an empty body or an HTML
-page is Instagram declining to serve the API, not a success. Instagram serves two unfollow routes
-and does not give every session the same one, so when the primary answers with something that is
-not an API reply, the other is tried once before the account is marked failed.
+A reply is also checked for *being* an API reply. An empty or HTML response goes through
+relationship verification. Unfollow attempts use a single route.
 
 Nothing is matched against Instagram's on-screen wording, so a Turkish, Korean or any other
 interface language behaves identically.

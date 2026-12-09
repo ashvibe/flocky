@@ -2,6 +2,10 @@
 
 All notable changes to Flocky are recorded here.
 
+## [Unreleased]
+
+- Removed the legacy unfollow fallback route. Unfollow attempts use a single route.
+
 ## [1.0.0] — 2026-08-09
 
 First public release.

@@ -2132,24 +2132,9 @@
 
   var OUTCOME = { OK: 'ok', FAILED: 'failed', UNVERIFIED: 'unverified', BLOCKED: 'blocked' };
 
-  /**
-   * Instagram serves two unfollow routes and does not give every session the
-   * same one. When the primary answers with something that is not an API reply
-   * at all, the other is tried once before giving up — a routing problem, not a
-   * reason to spam the account. A blocked verdict is never retried this way.
-   */
   function sendUnfollow(id) {
-    var primary = 'https://' + IG.host + '/api/v1/friendships/destroy/' + id + '/';
-    var legacy = 'https://' + IG.host + '/web/friendships/' + id + '/unfollow/';
-
-    return igPost(primary, friendshipBody(id)).catch(function (err) {
-      var routing = err && err.name === 'ApiFailure' &&
-        /^(non-json|no-api-payload)/.test(err.reason || '');
-      if (!routing) throw err;
-
-      diag('route-fallback', { from: 'api/v1', to: 'web', after: err.reason });
-      return igPost(legacy, friendshipBody(id));
-    });
+    var url = 'https://' + IG.host + '/api/v1/friendships/destroy/' + id + '/';
+    return igPost(url, friendshipBody(id));
   }
 
   /**
