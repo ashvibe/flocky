@@ -227,6 +227,7 @@
     homePacing: 'Flocky carries out actions at controlled intervals.',
     unfollowUnverified: 'Could not confirm the action for {u}',
     unfollowRestricted: 'Instagram has temporarily limited these actions. Flocky stopped to protect your account. You can try again after a while.',
+    unfollowUnexpectedReply: 'Instagram returned an unexpected response. Flocky stopped before retrying. Check the selected profiles directly on Instagram.',
     runVerifying: 'Checking what actually changed…',
     runAll: 'The accounts you picked have left the flock.',
     runPartial: 'Finished — some accounts could not be unfollowed.',
@@ -387,6 +388,7 @@
     homePacing: 'Flocky işlemleri kontrollü aralıklarla gerçekleştirir.',
     unfollowUnverified: '{u} için işlem doğrulanamadı',
     unfollowRestricted: 'Instagram bu işlemleri geçici olarak sınırlandırdı. Hesabını korumak için Flocky işlemi durdurdu. Bir süre sonra tekrar deneyebilirsin.',
+    unfollowUnexpectedReply: 'Instagram beklenen yanıtı vermedi. Flocky yeniden denemeden durdu. Seçtiğin profilleri doğrudan Instagram’da kontrol et.',
     runVerifying: 'Gerçekte ne değiştiği kontrol ediliyor…',
     runAll: 'Seçtiğin hesaplar başarıyla sürüden çıkarıldı.',
     runPartial: 'İşlem tamamlandı; bazı hesaplar takipten çıkarılamadı.',
@@ -2103,13 +2105,16 @@
   /* ---- relationship reads, used to prove what actually happened ------------ */
 
   // Authoritative single-account check: does the viewer still follow this id?
-  function readFollowing(id) {
+  function readFollowing(id, stopOnUnexpectedReply) {
     return igGet('https://' + IG.host + '/api/v1/friendships/show/' + id + '/')
       .then(function (json) {
         if (!json || typeof json.following !== 'boolean') return null;   // unknown
         return json.following;
       })
-      .catch(function () { return null; });
+      .catch(function (err) {
+        if (stopOnUnexpectedReply && getUnfollowStop(err)) throw err;
+        return null;
+      });
   }
 
   // One request for the whole batch, used for the end-of-run reconciliation.
@@ -2131,6 +2136,15 @@
   /* ---- the unfollow itself ------------------------------------------------- */
 
   var OUTCOME = { OK: 'ok', FAILED: 'failed', UNVERIFIED: 'unverified', BLOCKED: 'blocked' };
+
+  function getUnfollowStop(err) {
+    if (!err) return null;
+    if (err.name === 'RateLimitError') return 'unfollowRestricted';
+    if (err.name === 'ApiFailure' && /^(non-json-|no-api-payload$|http-404$)/.test(err.reason || '')) {
+      return 'unfollowUnexpectedReply';
+    }
+    return null;
+  }
 
   function sendUnfollow(id) {
     var url = 'https://' + IG.host + '/api/v1/friendships/destroy/' + id + '/';
@@ -2162,24 +2176,26 @@
           return { outcome: OUTCOME.FAILED, reason: 'still-following' };
         }
         // No relationship in the reply: ask outright rather than assume.
-        return readFollowing(user.id).then(function (following) {
+        return readFollowing(user.id, true).then(function (following) {
           if (following === false) return { outcome: OUTCOME.OK, reason: 'verified-read' };
           if (following === true) return { outcome: OUTCOME.FAILED, reason: 'still-following-read' };
           return { outcome: OUTCOME.UNVERIFIED, reason: 'no-relationship-data' };
         });
-      })
-      .catch(function (err) {
-        if (err && err.name === 'RateLimitError') {
-          return { outcome: OUTCOME.BLOCKED, reason: err.reason || err.message };
-        }
+      }, function (err) {
+        if (getUnfollowStop(err)) throw err;
         // A rejected write may still have landed; confirm before calling it failed.
-        return readFollowing(user.id).then(function (following) {
+        return readFollowing(user.id, true).then(function (following) {
           if (following === false) return { outcome: OUTCOME.OK, reason: 'verified-after-error' };
           if (following === true) {
             return { outcome: OUTCOME.FAILED, reason: (err && err.reason) || 'request-failed' };
           }
           return { outcome: OUTCOME.UNVERIFIED, reason: (err && err.reason) || 'request-failed' };
         });
+      })
+      .catch(function (err) {
+        var stopMessage = getUnfollowStop(err);
+        if (!stopMessage) throw err;
+        return { outcome: OUTCOME.BLOCKED, reason: err.reason || err.message, stopMessage: stopMessage };
       });
   }
 
@@ -4137,7 +4153,7 @@
         if (result.outcome === OUTCOME.BLOCKED) {
           state.run.blocked = true;
           state.run.stop = true;
-          state.run.note = t('unfollowRestricted');
+          state.run.note = t(result.stopMessage || 'unfollowRestricted');
           state.run.log.push({ outcome: OUTCOME.FAILED, id: u.id, user: u, username: u.username, index: i + 1 });
           state.run.fail++;
           return;

@@ -186,8 +186,8 @@ the totals — so the number on the completion screen is the number that actuall
 number of requests it sent. Only proven unfollows advance the success count, the daily tally, the
 green rows and the mascot's animation.
 
-A reply is also checked for *being* an API reply. An empty or HTML response goes through
-relationship verification. Unfollow attempts use a single route.
+A reply is also checked for *being* an API reply. An empty or HTML response stops the queue
+before another attempt or verification request. Unfollow attempts use a single route.
 
 Nothing is matched against Instagram's on-screen wording, so a Turkish, Korean or any other
 interface language behaves identically.

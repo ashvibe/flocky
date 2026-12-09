@@ -5,6 +5,7 @@ All notable changes to Flocky are recorded here.
 ## [Unreleased]
 
 - Removed the legacy unfollow fallback route. Unfollow attempts use a single route.
+- Stop the unfollow queue on unexpected responses or a rate limit during verification.
 
 ## [1.0.0] — 2026-08-09
 
