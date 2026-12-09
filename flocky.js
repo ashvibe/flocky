@@ -181,6 +181,9 @@
     unfollowOk: 'Unfollowed {u}',
     unfollowFail: 'Failed: {u}',
     unfollowDone: 'Finished. {ok} unfollowed, {fail} failed.',
+    unfollowSummary: 'Unfollowed: {ok} · Failed: {fail} · Unverified: {unknown} · Not attempted: {skipped}.',
+    unfollowStoppedTitle: 'Unfollow queue stopped',
+    unfollowManualProfile: 'Open profile',
     unfollowStop: 'Stop',
     unfollowStopped: 'Stopped by you.',
 
@@ -342,6 +345,9 @@
     unfollowOk: '{u} takipten çıkıldı',
     unfollowFail: 'Başarısız: {u}',
     unfollowDone: 'Bitti. {ok} başarılı, {fail} başarısız.',
+    unfollowSummary: 'Çıkarılan: {ok} · Başarısız: {fail} · Doğrulanamayan: {unknown} · Denenmeyen: {skipped}.',
+    unfollowStoppedTitle: 'Takipten çıkarma durdu',
+    unfollowManualProfile: 'Profili aç',
     unfollowStop: 'Durdur',
     unfollowStopped: 'Sen durdurdun.',
 
@@ -2157,10 +2163,9 @@
    * relationship ended, or a follow-up read must confirm it.
    */
   function unfollowUser(user) {
-    // Operation-level guard. Even if an excluded account somehow reached a
-    // queue, the request itself refuses to go out.
-    if (isExcluded(user)) {
-      return Promise.resolve({ outcome: OUTCOME.FAILED, reason: 'excluded' });
+    // Recheck protection just before any write, including a retry.
+    if (state.whitelist[user.id] || isExcluded(user)) {
+      return Promise.resolve({ outcome: OUTCOME.FAILED, reason: 'protected' });
     }
 
     if (state.demo) return demoUnfollow(user);
@@ -3324,9 +3329,15 @@
 
     var logHtml = r.log.slice().reverse().map(function (entry, idx) {
       var row = ROW[entry.outcome] || ROW.failed;
+      var profile = !r.active && !state.demo && entry.outcome !== OUTCOME.OK &&
+        typeof entry.username === 'string' && /^(?!\.+$)[a-z0-9_.]{1,30}$/i.test(entry.username)
+        ? ' <a href="https://' + IG.host + '/' + encodeURIComponent(entry.username) + '/" target="_blank" ' +
+          'rel="noreferrer noopener" data-act="open" style="color:inherit">' +
+          esc(t('unfollowManualProfile')) + '</a>'
+        : '';
       return '<div class="fl-log-row ' + row.cls + (idx === 0 ? ' fl-log-new' : '') + '">' +
         '<span>' + row.mark + '</span>' +
-        '<span>' + esc(t(row.key, { u: '@' + entry.username })) + '</span>' +
+        '<span>' + esc(t(row.key, { u: '@' + entry.username })) + profile + '</span>' +
         '<span class="fl-log-idx">' + entry.index + '/' + r.total + '</span></div>';
     }).join('');
 
@@ -3358,7 +3369,7 @@
         : '<button class="fl-btn fl-btn-danger" data-act="run-stop">' + esc(t('unfollowStop')) + '</button>') +
       '</div></div></header>' +
       '<div class="fl-wrap"><div class="fl-run">' +
-      '<h2>' + esc(t('unfollowTitle')) + '</h2>' +
+      '<h2>' + esc(t(done && r.stop ? 'unfollowStoppedTitle' : 'unfollowTitle')) + '</h2>' +
       '<div class="fl-bar"><div class="fl-bar-fill" style="width:' + pct + '%"></div></div>' +
       (state.runDoneOpen ? '' : mascotSlot()) +
       pauseSupportCard() +
@@ -4120,7 +4131,7 @@
    */
   function attemptUnfollow(user) {
     return unfollowUser(user).then(function (first) {
-      if (first.outcome === OUTCOME.OK || first.outcome === OUTCOME.BLOCKED) return first;
+      if (first.outcome === OUTCOME.OK || first.outcome === OUTCOME.BLOCKED || first.reason === 'protected') return first;
 
       diag('retry', { username: user.username, after: first.reason });
 
@@ -4149,6 +4160,8 @@
       .then(function (result) {
         diag('result', { username: u.username, outcome: result.outcome,
                          reason: result.reason, retried: !!result.retried });
+
+        if (result.reason === 'protected') return;
 
         if (result.outcome === OUTCOME.BLOCKED) {
           state.run.blocked = true;
@@ -4298,8 +4311,9 @@
     state.run.active = false;
     state.run.phase = '';
 
-    var summary = t('unfollowDone', {
-      ok: state.run.ok, fail: state.run.fail + state.run.unverified
+    var summary = t('unfollowSummary', {
+      ok: state.run.ok, fail: state.run.fail, unknown: state.run.unverified,
+      skipped: Math.max(0, state.run.total - state.run.log.length)
     });
     state.run.note = (state.run.stop && state.run.note) ? state.run.note + ' ' + summary : summary;
     indexLists();

@@ -6,6 +6,8 @@ All notable changes to Flocky are recorded here.
 
 - Removed the legacy unfollow fallback route. Unfollow attempts use a single route.
 - Stop the unfollow queue on unexpected responses or a rate limit during verification.
+- Recheck starred accounts before each unfollow attempt. Separate failed, unverified and
+  unattempted accounts in the result summary and link unsuccessful rows to Instagram profiles.
 
 ## [1.0.0] — 2026-08-09
 
