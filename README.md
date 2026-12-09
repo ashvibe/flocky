@@ -8,39 +8,53 @@ Instagram’da takip ettiğin ama seni geri takip etmeyen hesapları gör.
 
 Compare your Instagram following and followers lists in your browser.
 
-**[Kodu kopyala / Copy the code](https://ashvibe.github.io/flocky/)** · **[Demoyu dene / Try the demo](https://ashvibe.github.io/flocky/demo.html?auto)** · [Source](flocky.js) · [MIT](LICENSE)
+[English instructions](#english) · [Source](flocky.js) · [MIT](LICENSE)
 
 </div>
 
 ---
 
-## İlk kez mi kullanıyorsun? · Quick start
+## Nasıl kullanmak istiyorsun?
 
-[![Flocky kod önizlemesi ve Kodu kopyala düğmesi / Flocky code preview and copy button](assets/copy-code.webp)](https://ashvibe.github.io/flocky/)
+### Kendi Instagram hesabımda kullan
 
-**Türkçe** · [Örnek hesaplarla demoyu aç](https://ashvibe.github.io/flocky/demo.html?auto). Instagram’a giriş gerekmez. Kendi hesabınla kullanmak için aşağıdaki masaüstü adımlarını izle.
+[Flocky sayfasını aç ve Kodu kopyala düğmesine bas](https://ashvibe.github.io/flocky/). Ardından aşağıdaki Chrome adımlarını izle.
 
-**English** · [Open the demo with sample accounts](https://ashvibe.github.io/flocky/demo.html?auto). No Instagram sign-in is required. Follow the desktop steps below to use your own account.
+### Sadece denemek istiyorum
 
-## Masaüstü kullanımı · Desktop setup
+[Örnek hesaplarla demoyu aç](https://ashvibe.github.io/flocky/demo.html?auto). Instagram’a giriş yapman veya konsolu açman gerekmez.
+
+[![Flocky sayfasındaki kopyalama ve demo seçenekleri](assets/copy-code.webp)](https://ashvibe.github.io/flocky/)
+
+## Chrome’da üç adımda kullanım
 
 ### Türkçe
 
-1. [Flocky sayfasını aç](https://ashvibe.github.io/flocky/) ve **Kodu kopyala** düğmesine bas.
-2. Yeni sekmede [instagram.com](https://www.instagram.com/) adresini aç ve kendi hesabına giriş yap.
-3. Instagram sekmesinde **Console (Konsol)** panelini aç. Windows/Linux’ta **Ctrl + Shift + J**, macOS’te **⌘ + Option + J**.
-4. [Konsol güvenliği notunu](#-about-that-console-warning) oku. Yapıştırma engellenirse örnek demoyu kullan. Konsol izin veriyorsa inceleyip kopyaladığın Flocky kodunu yapıştır ve **Enter**’a bas. Flocky açılınca **Taramayı başlat** düğmesine bas.
-5. **Geri takip etmeyenler** listesini incele. Bir hesabı **Korunanlar** listesine eklemek için yıldızına bas. Sadece listeyi görmek istiyorsan burada durabilirsin.
+1. Flocky sayfasında **Kodu kopyala** düğmesine bas. Yeni sekmede [instagram.com](https://www.instagram.com/) adresini aç ve kendi hesabına giriş yap.
+2. Instagram sekmesindeyken işletim sistemine uygun tuşlara **birlikte** bas. **Console (Konsol)** açılır.
+   - **Windows** · `Ctrl + Shift + J`
+   - **Linux** · `Ctrl + Shift + J`
+   - **Mac** · `⌘ Command + Option + J`
+3. Konsol izin veriyorsa inceleyip kopyaladığın Flocky kodunu yapıştır ve **Enter**’a bas. Flocky açılınca **Taramayı başlat** düğmesine bas.
+
+İlk kullanımda Instagram’ın kırmızı **“Dur!”** uyarısı çıkabilir. Chrome yapıştırmayı engellerse örnek demoyu kullanabilirsin. [Konsol güvenliği](#-about-that-console-warning)
 
 ![Flocky başlangıç ekranı ve Taramayı başlat düğmesi / Flocky start screen and scan button](assets/start-scan.webp)
 
 ### English
 
-1. [Open Flocky](https://ashvibe.github.io/flocky/) and click **Copy the code**.
-2. Open [instagram.com](https://www.instagram.com/) in a new tab and sign in to your own account.
-3. Open **Console** in the Instagram tab. Use **Ctrl + Shift + J** on Windows/Linux or **⌘ + Option + J** on macOS.
-4. Read the [console safety note](#-about-that-console-warning). If pasting is blocked, use the sample demo. If the console allows pasting, paste the Flocky code you reviewed and copied, then press **Enter**. Click **Start scan** when Flocky opens.
-5. Review **Not following back**. Star an account to add it to **Protected**. You can stop here if you only want to see the list.
+**Use my account.** [Open Flocky and copy the code](https://ashvibe.github.io/flocky/).
+
+**Just try it.** [Open the demo with sample accounts](https://ashvibe.github.io/flocky/demo.html?auto). No sign-in or console required.
+
+1. Click **Copy the code** on the Flocky page. Open [instagram.com](https://www.instagram.com/) in a new tab and sign in to your own account.
+2. In the Instagram tab, press your system’s shortcut **together** to open Chrome’s **Console**.
+   - **Windows** · `Ctrl + Shift + J`
+   - **Linux** · `Ctrl + Shift + J`
+   - **Mac** · `⌘ Command + Option + J`
+3. If the console allows pasting, paste the Flocky code you reviewed and copied, then press **Enter**. Click **Start scan** when Flocky opens.
+
+Instagram may show a red warning on first use. If Chrome blocks pasting, try the sample demo. [Console safety](#-about-that-console-warning)
 
 ![Flocky örnek sonuç ekranı / Flocky results with sample accounts](assets/sample-results.webp)
 

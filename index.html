@@ -130,8 +130,9 @@
     border-radius: 10px;
     font: 13px/1.55 ui-monospace, SFMono-Regular, Consolas, monospace;
   }
-  .copy-actions { display: flex; flex-wrap: wrap; align-items: stretch; gap: 10px; }
-  .copy-actions .btn { display: inline-flex; align-items: center; justify-content: center; }
+  .action h2 { margin: 0 0 8px; color: var(--text); font-size: 17px; letter-spacing: 0; text-transform: none; }
+  .action-intro { margin: 0 0 14px; color: var(--muted); font-size: 14px; }
+  .demo-action { margin-top: 12px; }
   .action :is(a, pre):focus-visible { outline: 2px solid var(--mint); outline-offset: 3px; }
 
   .copy {
@@ -176,7 +177,7 @@
   ol.steps li {
     counter-increment: s;
     display: grid;
-    grid-template-columns: 30px 1fr;
+    grid-template-columns: 30px minmax(0, 1fr);
     gap: 14px;
     align-items: start;
     padding: 15px 17px;
@@ -198,6 +199,12 @@
     font-weight: 700;
     font-variant-numeric: tabular-nums;
   }
+  .shortcut-list { display: grid; gap: 8px; margin-top: 10px; }
+  .shortcut-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
+  .shortcut-row > span { min-width: 76px; color: var(--muted); }
+  .shortcut-row kbd { white-space: nowrap; max-width: 100%; }
+  .first-use { margin: 12px 0 0; color: var(--muted); font-size: 14px; }
+  .first-use a { color: #c7bcff; text-underline-offset: 3px; }
 
   kbd {
     display: inline-block;
@@ -308,13 +315,13 @@
     <p class="lede" data-i="lede"></p>
   </header>
 
-  <div class="action">
+  <section class="action" aria-labelledby="live-title">
+    <h2 id="live-title" data-i="liveTitle"></h2>
     <div class="code-meta">
       <strong>flocky.js</strong>
       <a href="./flocky.js" data-i="readCode"></a>
     </div>
     <pre class="code-preview" id="codePreview" tabindex="0" aria-label="flocky.js"><code></code></pre>
-    <div class="copy-actions">
     <button class="copy" id="copy" type="button">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -323,17 +330,30 @@
       </svg>
       <span id="copyLabel"></span>
     </button>
-    <a class="btn" href="./demo.html?auto" data-i="tryDemo"></a>
-    </div>
     <small id="copyNote" role="status" aria-live="polite"></small>
-  </div>
+  </section>
+
+  <section class="action demo-action" aria-labelledby="demo-title">
+    <h2 id="demo-title" data-i="demoTitle"></h2>
+    <p class="action-intro" data-i="demoDescription"></p>
+    <a class="btn" href="./demo.html?auto" data-i="tryDemo"></a>
+  </section>
 
   <section>
     <h2 data-i="stepsTitle"></h2>
     <ol class="steps">
-      <li data-i="step1"></li>
-      <li data-i="step2"></li>
-      <li data-i="step3"></li>
+      <li><div data-i="step1"></div></li>
+      <li>
+        <div>
+          <div data-i="step2"></div>
+          <div class="shortcut-list">
+            <div class="shortcut-row"><span>Windows</span><kbd>Ctrl + Shift + J</kbd></div>
+            <div class="shortcut-row"><span>Linux</span><kbd>Ctrl + Shift + J</kbd></div>
+            <div class="shortcut-row"><span>macOS</span><kbd>⌘ Command + Option + J</kbd></div>
+          </div>
+        </div>
+      </li>
+      <li><div><div data-i="step3"></div><p class="first-use"><span data-i="firstUse"></span> <a href="#console-safety" data-i="readMore"></a></p></div></li>
     </ol>
   </section>
 
@@ -348,7 +368,7 @@
     </div>
   </section>
 
-  <section>
+  <section id="console-safety">
     <h2 data-i="warnTitle"></h2>
     <div class="panel warn">
       <p data-i="warnBody"></p>
@@ -399,10 +419,14 @@
       note: 'Copies flocky.js straight from this page. Nothing runs until you paste it yourself.',
       noteDone: 'Paste it into the Instagram console and press Enter.',
       noteErr: 'Open flocky.js with the button below and copy it manually.',
-      stepsTitle: 'Three steps',
-      step1: 'Open instagram.com in Chrome and make sure you are logged in.',
-      step2: 'Open the Console tab (Windows/Linux: <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>J</kbd>; macOS: <kbd>⌘</kbd> + <kbd>Option</kbd> + <kbd>J</kbd>). If the browser blocks pasting, try the demo.',
-      step3: 'Paste the code, press Enter. Flocky opens full screen and asks for your language.',
+      stepsTitle: 'Use your own account in Chrome in three steps',
+      liveTitle: 'Use Flocky on my Instagram account',
+      demoTitle: 'Just try the demo',
+      demoDescription: 'Explore Flocky with sample accounts. No Instagram sign-in or console needed.',
+      step1: 'Click <strong>Copy the code</strong> above. Open <strong>instagram.com</strong> in a new tab and sign in to your own account.',
+      step2: 'In the Instagram tab, press the keys for your system together to open <strong>Console</strong> in Chrome.',
+      step3: 'If the console allows pasting, paste the Flocky code you reviewed and press <kbd>Enter</kbd>. In Flocky, select your language and click <strong>Start scan</strong>.',
+      firstUse: 'First time? Instagram may show a red warning and Chrome may block pasting. If Chrome blocks it, try the sample demo.',
       mobileTitle: 'On Android',
       mobileBody: 'Flocky is a console script, so any mobile browser that gives you a JavaScript console can run it. Eruda Android Browser is one way: open instagram.com in it, tap the Eruda icon to open the console, then paste. The interface is built for narrow screens and enlarges its tap targets on touch.',
       mobileLink: 'Get Eruda Android Browser',
@@ -424,10 +448,14 @@
       note: 'flocky.js dosyasını doğrudan bu sayfadan kopyalar. Sen yapıştırmadan hiçbir şey çalışmaz.',
       noteDone: 'Instagram konsoluna yapıştırıp Enter’a bas.',
       noteErr: 'Aşağıdaki düğmeyle flocky.js dosyasını açıp elle kopyala.',
-      stepsTitle: 'Üç adım',
-      step1: 'Chrome’da instagram.com’u aç ve giriş yaptığından emin ol.',
-      step2: 'Console sekmesini aç (Windows/Linux: <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>J</kbd>; macOS: <kbd>⌘</kbd> + <kbd>Option</kbd> + <kbd>J</kbd>). Tarayıcı yapıştırmayı engellerse demoyu dene.',
-      step3: 'Kodu yapıştır, Enter’a bas. Flocky tam ekran açılır ve dilini sorar.',
+      stepsTitle: 'Chrome’da kendi hesabınla üç adımda kullan',
+      liveTitle: 'Kendi Instagram hesabımda kullan',
+      demoTitle: 'Sadece denemek istiyorum',
+      demoDescription: 'Flocky’yi örnek hesaplarla keşfet. Instagram’a giriş yapman veya konsolu açman gerekmez.',
+      step1: 'Yukarıdan <strong>Kodu kopyala</strong> düğmesine bas. Yeni bir sekmede <strong>instagram.com</strong> adresini aç ve kendi hesabına giriş yap.',
+      step2: 'Instagram sekmesindeyken aşağıdaki tuşlara birlikte bas. Chrome’da <strong>Console (Konsol)</strong> açılır.',
+      step3: 'Konsol izin veriyorsa inceleyip kopyaladığın Flocky kodunu yapıştır ve <kbd>Enter</kbd>’a bas. Flocky’de dilini seçip <strong>Taramayı başlat</strong> düğmesine bas.',
+      firstUse: 'İlk kullanımda Instagram kırmızı “Dur!” uyarısını gösterebilir. Chrome da yapıştırmayı engelleyebilir. Bu durumda örnek demoyu kullanabilirsin.',
       mobileTitle: 'Android\'de',
       mobileBody: 'Flocky bir konsol scripti; sana JavaScript konsolu veren her mobil tarayıcıda çalışır. Eruda Android Browser bunun bir yolu: içinde instagram.com’u aç, Eruda ikonuna dokunup konsolu aç ve yapıştır. Arayüz dar ekranlar için yapıldı ve dokunmatikte hedefleri büyütüyor.',
       mobileLink: 'Eruda Android Browser’ı indir',
@@ -656,7 +684,7 @@
     // Values may carry a <kbd> tag, so they are trusted literals from T above.
     Array.prototype.forEach.call(document.querySelectorAll('[data-i]'), function (el) {
       var key = el.getAttribute('data-i');
-      var v = key === 'tryDemo' ? demoLabels[code] : dict[key];
+      var v = key === 'tryDemo' ? demoLabels[code] : (dict[key] || T.en[key]);
       if (v !== undefined) el.innerHTML = v;
     });
 
