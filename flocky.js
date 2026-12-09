@@ -231,6 +231,7 @@
     unfollowUnverified: 'Could not confirm the action for {u}',
     unfollowRestricted: 'Instagram has temporarily limited these actions. Flocky stopped to protect your account. You can try again after a while.',
     unfollowUnexpectedReply: 'Instagram returned an unexpected response. Flocky stopped before retrying. Check the selected profiles directly on Instagram.',
+    unfollowSessionUnavailable: 'Flocky could not read your current Instagram session. Reload Instagram and scan again.',
     runVerifying: 'Checking what actually changed…',
     runAll: 'The accounts you picked have left the flock.',
     runPartial: 'Finished — some accounts could not be unfollowed.',
@@ -395,6 +396,7 @@
     unfollowUnverified: '{u} için işlem doğrulanamadı',
     unfollowRestricted: 'Instagram bu işlemleri geçici olarak sınırlandırdı. Hesabını korumak için Flocky işlemi durdurdu. Bir süre sonra tekrar deneyebilirsin.',
     unfollowUnexpectedReply: 'Instagram beklenen yanıtı vermedi. Flocky yeniden denemeden durdu. Seçtiğin profilleri doğrudan Instagram’da kontrol et.',
+    unfollowSessionUnavailable: 'Flocky mevcut Instagram oturumunu okuyamadı. Instagram sayfasını yenile ve tekrar tara.',
     runVerifying: 'Gerçekte ne değiştiği kontrol ediliyor…',
     runAll: 'Seçtiğin hesaplar başarıyla sürüden çıkarıldı.',
     runPartial: 'İşlem tamamlandı; bazı hesaplar takipten çıkarılamadı.',
@@ -1985,11 +1987,12 @@
    * The single write path. Both friendship actions go through here so they
    * share one set of headers, one rate-limit detector and one error contract.
    */
-  function igPost(url, body) {
+  function igPost(url, body, extraHeaders) {
     var csrf = getCookie('csrftoken');
     if (!csrf) return Promise.reject(new Error('missing csrftoken'));
 
     var headers = assign(igHeaders(), { 'content-type': 'application/x-www-form-urlencoded' });
+    if (extraHeaders) assign(headers, extraHeaders);
 
     return fetch(url, {
       method: 'POST',
@@ -2108,6 +2111,36 @@
     return 'user_id=' + encodeURIComponent(id) + '&container_module=profile';
   }
 
+  // Read the current page's session context on demand. Keep it out of
+  // storage and diagnostics, and do not load another page for it.
+  function readUnfollowSession() {
+    try {
+      if (typeof window.require === 'function') {
+        var session = window.require('DTSGInitialData');
+        if (session && typeof session.token === 'string' && session.token) {
+          var revision;
+          try {
+            var site = window.require('SiteData');
+            revision = site && site.client_revision;
+          } catch (e) { /* revision is optional */ }
+          return { token: session.token, revision: revision };
+        }
+      }
+    } catch (e) { /* the page may not expose its module loader */ }
+
+    var scripts = document.scripts;
+    for (var i = 0; i < scripts.length; i++) {
+      var source = scripts[i].textContent || '';
+      var sessionMatch = /"DTSGInitialData",\s*\[\s*\],\s*\{\s*"token"\s*:\s*"([^"]+)"/.exec(source) ||
+        /"dtsg"\s*:\s*\{\s*"token"\s*:\s*"([^"]+)"/.exec(source);
+      if (sessionMatch) {
+        var revisionMatch = /"client_revision"\s*:\s*(\d+)/.exec(source);
+        return { token: sessionMatch[1], revision: revisionMatch && revisionMatch[1] };
+      }
+    }
+    return null;
+  }
+
   /* ---- relationship reads, used to prove what actually happened ------------ */
 
   // Authoritative single-account check: does the viewer still follow this id?
@@ -2146,6 +2179,9 @@
   function getUnfollowStop(err) {
     if (!err) return null;
     if (err.name === 'RateLimitError') return 'unfollowRestricted';
+    if (err.name === 'ApiFailure' && err.reason === 'unfollow-session-unavailable') {
+      return 'unfollowSessionUnavailable';
+    }
     if (err.name === 'ApiFailure' && /^(non-json-|no-api-payload$|http-404$)/.test(err.reason || '')) {
       return 'unfollowUnexpectedReply';
     }
@@ -2153,8 +2189,23 @@
   }
 
   function sendUnfollow(id) {
+    if (!onInstagram || !state.me.id || getCookie('ds_user_id') !== state.me.id ||
+        !getCookie('csrftoken')) {
+      return Promise.reject(new ApiFailure('unfollow-session-unavailable'));
+    }
+    var session = readUnfollowSession();
+    if (!session) return Promise.reject(new ApiFailure('unfollow-session-unavailable'));
+
+    var checksum = 0;
+    for (var i = 0; i < session.token.length; i++) checksum += session.token.charCodeAt(i);
+
+    var body = new URLSearchParams(friendshipBody(id));
+    body.set('nav_chain', 'PolarisProfilePostsTabRoot:profilePage:1:via_cold_start');
+    body.set('jazoest', '2' + checksum);
+    body.set('fb_dtsg', session.token);
+    var headers = session.revision ? { 'x-instagram-ajax': String(session.revision) } : {};
     var url = 'https://' + IG.host + '/api/v1/friendships/destroy/' + id + '/';
-    return igPost(url, friendshipBody(id));
+    return igPost(url, body.toString(), headers);
   }
 
   /**
